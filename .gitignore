@@ -1,0 +1,338 @@
+# .gitignore - Fichiers et dossiers à ignorer
+
+## 🔐 Secrets et Configurations Locales
+
+# Environment variables (JAMAIS commiter!)
+.env
+.env.local
+.env.*.local
+.env.production
+.env.production.local
+
+# Secrets
+secrets/
+*.key
+*.pem
+*.p12
+.ssh/
+
+## 📦 Node.js et dépendances
+
+# Dependencies
+node_modules/
+npm-debug.log*
+npm-error.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+pnpm-error.log*
+
+# Lock files (optionnel, débattu)
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
+
+## 🏗️ Build et Distribution
+
+# Build folders
+dist/
+build/
+.next/
+out/
+
+# Next.js
+.next/
+out/
+
+# Vite
+dist/
+*.local
+
+# NestJS
+dist/
+coverage/
+
+# Parcel
+.cache/
+.parcel-cache/
+
+## 💾 Cache et Fichiers Temporaires
+
+# Cache
+.cache/
+*.cache
+*.tmp
+tmp/
+temp/
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100*
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE / Editor
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*.swn
+*~
+.vim/
+.vim/
+*.sublime-project
+*.sublime-workspace
+.settings/
+*.iml
+.project
+.classpath
+
+# WebStorm
+.webstorm.xml
+
+# Visual Studio
+.vs/
+**.obj
+**.exe
+
+## 🧪 Tests
+
+# Coverage
+coverage/
+.coverage
+*.lcov
+htmlcov/
+
+# Jest
+jest_coverage/
+.jest-cache/
+
+# Cypress
+cypress/videos/
+cypress/screenshots/
+
+## 📊 Logs et Monitoring
+
+logs/
+*.log
+*.log.*
+
+# Diagnostic reports
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# Sentry
+.sentry/
+
+## 🐳 Docker
+
+# Docker volumes
+docker-volumes/
+postgres_data/
+redis_data/
+mysql_data/
+
+# Docker ignore files
+.dockerignore
+
+## 🗄️ Database
+
+# Prisma
+prisma/migrations/dev.db
+prisma/**/*.db
+*.db
+*.sqliteLOG
+
+# Database backups
+*.sql
+*.sql.gz
+backups/
+
+## 📱 Mobile & Web
+
+# React Native
+node_modules/
+.watchman-cookie
+
+# Build
+build/
+
+# Miscellaneous
+*.class
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+web/Download/
+
+## 🔍 Recherche et Indexation
+
+# Full text search
+.bleve/
+.search/
+.index/
+
+## 🎨 Assets Générés
+
+# Images générées
+*.jpg.bak
+*.png.bak
+*.svg.bak
+
+# Fonts
+fonts/generated/
+
+## 🌐 Certificats SSL
+
+# SSL Certificates
+*.crt
+*.cert
+*.pem
+*.key
+ssl/
+
+## 📝 Fichiers Éditeur
+
+# Backups
+*.bak
+*.backup
+*~
+
+# Merge conflicts
+*.orig
+
+## 🚀 CI/CD
+
+# GitHub Actions
+.github/workflows/secrets*.yml
+
+# GitLab CI
+.gitlab-ci.local.yml
+
+# Jenkins
+.jenkins/
+
+## 📚 Documentation
+
+# Générée
+docs/generated/
+docs/api/
+
+# Archives build
+*.tar.gz
+*.zip
+
+## 🎬 Media
+
+# Videos
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Audio
+*.mp3
+*.wav
+*.flac
+
+# Images (sauf logo/assets commités)
+uploads/
+user-uploads/
+temp-images/
+
+## 🔗 Links
+
+# Broken references
+.linkchecker/
+
+## 📦 Package-specific
+
+# Parcel
+dist/
+.cache/
+
+# Nuxt
+.nuxt/
+
+# Gatsby
+.cache/
+public/
+
+# tsdoc
+docs/generated/
+
+# storybook
+storybook-static/
+
+## 🎯 Project-specific
+
+# Local development
+.DS_Store
+.vscode/
+.idea/
+*.sublime-*
+
+# Backend specific
+backend/dist/
+backend/coverage/
+backend/logs/
+
+# Frontend specific
+frontend/dist/
+frontend/build/
+frontend/.cache/
+
+# Database
+data/
+backups/
+
+# Uploads
+uploads/
+public/uploads/
+
+# Temporary
+temp/
+tmp/
+.tmp/
+
+# Generated files
+*.generated.ts
+*.generated.js
+
+# Vendor
+vendor/
+
+## 🔐 Important! Exceptions
+
+# Fichiers qui DOIVENT être commités malgré les patterns
+!.gitkeep
+!.env.example
+!.env.example.development
+!.env.example.production
+!.gitignore
+!.editorconfig
+!.prettierignore
+
+# Important configs à commiter
+!.vscode/settings.json
+!.vscode/extensions.json
+!.eslintrc.json
+!.prettierrc
+!tsconfig.json
+
+# Docker files à commiter
+!docker-compose.yml
+!Dockerfile
+!.dockerignore
+
+# Documentation à commiter
+!README.md
+!ARCHITECTURE.md
+!INSTALLATION_GUIDE.md
+!

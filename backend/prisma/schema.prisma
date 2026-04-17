@@ -1,0 +1,267 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  SUPPLIER
+  STORE
+}
+
+enum OrderStatus {
+  DRAFT
+  SUBMITTED
+  CONFIRMED
+  PREPARED
+  SHIPPED
+  DELIVERED
+  COMPLETED
+  REJECTED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  PARTIAL
+  REFUNDED
+  CANCELLED
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  password      String
+  firstName     String
+  lastName      String
+  phone         String?
+  role          UserRole
+  isActive      Boolean        @default(true)
+  lastLogin     DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  supplier      Supplier?
+  store         Store?
+  refreshTokens RefreshToken[]
+  auditLogs     AuditLog[]
+
+  @@index([role])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model Supplier {
+  id                 String            @id @default(cuid())
+  name               String            @unique
+  email              String            @unique
+  phone              String?
+  address            String?
+  city               String?
+  zipCode            String?
+  country            String?
+  taxId              String?           @unique
+  registrationNumber String?           @unique
+  isActive           Boolean           @default(true)
+  paymentTerms       String?
+  deliveryTime       Int?
+  minOrderAmount     Decimal?          @db.Decimal(10, 2)
+  description        String?
+  logo               String?
+  website            String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  userId             String            @unique
+  user               User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  products           Product[]
+  orders             Order[]
+  categories         ProductCategory[]
+
+  @@index([isActive])
+  @@map("suppliers")
+}
+
+model Store {
+  id                 String           @id @default(cuid())
+  name               String           @unique
+  email              String           @unique
+  phone              String?
+  address            String?
+  city               String?
+  zipCode            String?
+  country            String?
+  taxId              String?          @unique
+  registrationNumber String?          @unique
+  isActive           Boolean          @default(true)
+  storeType          String?
+  chain              String?
+  contactPerson      String?
+  creditLimit        Decimal?         @db.Decimal(12, 2)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  userId             String           @unique
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders             Order[]
+  preferences        StorePreference?
+
+  @@index([isActive])
+  @@map("stores")
+}
+
+model StorePreference {
+  id                String   @id @default(cuid())
+  storeId           String   @unique
+  defaultSupplierId String?
+  notifyEmail       Boolean  @default(true)
+  notifySMS         Boolean  @default(false)
+  autoOrderAmount   Decimal? @db.Decimal(10, 2)
+  store             Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@map("store_preferences")
+}
+
+model ProductCategory {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  supplierId  String
+  supplier    Supplier  @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+
+  @@unique([supplierId, name])
+  @@map("product_categories")
+}
+
+model Product {
+  id             String          @id @default(cuid())
+  sku            String
+  name           String
+  description    String?
+  price          Decimal         @db.Decimal(10, 2)
+  promotionPrice Decimal?        @db.Decimal(10, 2)
+  quantity       Int
+  minQuantity    Int             @default(1)
+  unit           String?
+  weight         Decimal?        @db.Decimal(8, 3)
+  isActive       Boolean         @default(true)
+  isFeatured     Boolean         @default(false)
+  image          String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  supplierId     String
+  supplier       Supplier        @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  categoryId     String?
+  category       ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  orderItems     OrderItem[]
+  inventoryLogs  InventoryLog[]
+
+  @@unique([supplierId, sku])
+  @@index([supplierId, isActive])
+  @@map("products")
+}
+
+model InventoryLog {
+  id        String   @id @default(cuid())
+  productId String
+  action    String
+  quantity  Int
+  reason    String?
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("inventory_logs")
+}
+
+model Order {
+  id                 String         @id @default(cuid())
+  orderNumber        String         @unique
+  storeId            String
+  supplierId         String
+  totalAmount        Decimal        @db.Decimal(12, 2)
+  discount           Decimal        @default(0) @db.Decimal(10, 2)
+  taxAmount          Decimal        @default(0) @db.Decimal(10, 2)
+  shippingCost       Decimal        @default(0) @db.Decimal(10, 2)
+  finalAmount        Decimal        @db.Decimal(12, 2)
+  status             OrderStatus    @default(DRAFT)
+  paymentStatus      PaymentStatus  @default(PENDING)
+  deliveryDate       DateTime?
+  deliveryAddress    String?
+  deliveryCity       String?
+  deliveryZip        String?
+  notes              String?
+  internalNotes      String?
+  cancelledAt        DateTime?
+  cancellationReason String?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  confirmedAt        DateTime?
+  shippedAt          DateTime?
+  deliveredAt        DateTime?
+  store              Store          @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  supplier           Supplier       @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  items              OrderItem[]
+  history            OrderHistory[]
+
+  @@index([storeId, createdAt])
+  @@index([supplierId, status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id           String   @id @default(cuid())
+  orderId      String
+  productId    String
+  quantity     Int
+  priceAtOrder Decimal  @db.Decimal(10, 2)
+  lineTotal    Decimal  @db.Decimal(12, 2)
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@map("order_items")
+}
+
+model OrderHistory {
+  id         String      @id @default(cuid())
+  orderId    String
+  fromStatus OrderStatus?
+  toStatus   OrderStatus
+  reason     String?
+  changedBy  String
+  createdAt  DateTime    @default(now())
+  order      Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
+  @@map("order_history")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String
+  action     String
+  entityType String
+  entityId   String
+  details    String?
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("audit_logs")
+}
